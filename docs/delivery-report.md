@@ -61,8 +61,12 @@ Target flow: browser → public HTTPS frontend → authenticated API → SQL ove
 
 | CI evidence required by brief | Source for capture |
 |---|---|
-| Application pipeline screenshot | [Successful test job](https://github.com/junia-cloud-intelligence/enterprise-ai-app/actions/runs/47552282500/job/145774467218), showing pytest and both image builds. Add `figures/ci-application.png`. |
-| Infrastructure pipeline screenshot | [Successful validation job](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/actions/runs/47550246731/job/145768040688), showing format, initialization and validation. Add `figures/ci-infrastructure.png`. |
+| Application pipeline screenshot | [Successful test job](https://github.com/junia-cloud-intelligence/enterprise-ai-app/actions/runs/47552282500/job/145774467218), showing pytest and both image builds. |
+| Infrastructure pipeline screenshot | [Successful validation job](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/actions/runs/47550246731/job/145768040688), showing format, initialization and validation. |
+
+![Application CI passing tests and Docker builds](figures/ci-application.png)
+
+![Terraform CI passing format and validation checks](figures/ci-infrastructure.png)
 
 ## 7. Security, governance and monitoring
 
