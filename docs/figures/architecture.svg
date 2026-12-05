@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="510" viewBox="0 0 970 510" role="img">
+<title>Enterprise Intelligence Hub | Architecture</title><desc>France Central · Solid blue cards: observed Azure resources · Dashed cards: target services</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,4 L0,8 Z" fill="#57708a"/></marker></defs>
+<rect x="1" y="1" width="968" height="508" rx="18" fill="#ffffff" stroke="#cfdae6"/>
+<text x="32" y="34" text-anchor="start" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18324e">Enterprise Intelligence Hub | Architecture</text>
+<text x="33" y="56" text-anchor="start" font-family="Arial, sans-serif" font-size="13" font-weight="400" fill="#526780">France Central · Solid blue cards: observed Azure resources · Dashed cards: target services</text>
+<polyline points="188,218.0 231,218.0" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="401,218.0 466,218.0" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="636,218.0 752,218.0" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="551.0,150 551.0,186" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="752,326.0 636,326.0" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="636,326.0 694,326 694,270 838,270 838.0,250" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="466,218.0 430,218 430,277 316,277 316.0,294" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="466,326.0 401,326.0" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="551.0,358 551,439 401,439.0" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<polyline points="636,218.0 672,218 672,389 838,389 838.0,407" fill="none" stroke="#57708a" stroke-width="1.45" marker-end="url(#arrow)"/>
+<rect x="42" y="186" width="146" height="64" rx="11" fill="#f1f3f6" stroke="#526780" stroke-width="1.5" />
+<text x="115.0" y="215.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">User browser</text>
+<text x="115.0" y="233.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Dashboard and Copilot</text>
+<rect x="231" y="186" width="170" height="64" rx="11" fill="#fff5df" stroke="#a46511" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="316.0" y="215.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Azure App Service</text>
+<text x="316.0" y="233.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Frontend · public HTTPS</text>
+<rect x="466" y="186" width="170" height="64" rx="11" fill="#fff5df" stroke="#a46511" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="551.0" y="215.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Azure Container Apps</text>
+<text x="551.0" y="233.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">FastAPI backend</text>
+<rect x="752" y="186" width="172" height="64" rx="11" fill="#e9f4fc" stroke="#2872a9" stroke-width="1.5" />
+<text x="838.0" y="215.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Azure SQL Database</text>
+<text x="838.0" y="233.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Sales, chunks, vectors</text>
+<rect x="466" y="86" width="170" height="64" rx="11" fill="#e9f4fc" stroke="#2872a9" stroke-width="1.5" />
+<text x="551.0" y="115.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Azure Container Registry</text>
+<text x="551.0" y="133.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Basic · release images</text>
+<rect x="466" y="294" width="170" height="64" rx="11" fill="#fff5df" stroke="#a46511" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="551.0" y="323.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Container Apps Job</text>
+<text x="551.0" y="341.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Optional ETL worker</text>
+<rect x="752" y="294" width="172" height="64" rx="11" fill="#e9f4fc" stroke="#2872a9" stroke-width="1.5" />
+<text x="838.0" y="323.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Azure Blob Storage</text>
+<text x="838.0" y="341.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Private raw inputs</text>
+<rect x="231" y="294" width="170" height="64" rx="11" fill="#fff5df" stroke="#a46511" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="316.0" y="323.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Azure Key Vault</text>
+<text x="316.0" y="341.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Runtime secrets</text>
+<rect x="231" y="407" width="170" height="64" rx="11" fill="#f1f3f6" stroke="#526780" stroke-width="1.5" />
+<text x="316.0" y="436.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Model provider</text>
+<text x="316.0" y="454.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Generation and embeddings</text>
+<rect x="752" y="407" width="172" height="64" rx="11" fill="#fff5df" stroke="#a46511" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="838.0" y="436.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#18324e">Azure Monitor</text>
+<text x="838.0" y="454.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#3f5670">Telemetry and alerts</text>
+<text x="694.0" y="213.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#405c76">Reads</text>
+<text x="694.0" y="321.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#405c76">CSV / PDF</text>
+<text x="766.0" y="265.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="400" fill="#405c76">Writes</text>
+</svg>
