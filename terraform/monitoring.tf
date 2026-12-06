@@ -37,6 +37,7 @@ resource "azurerm_monitor_action_group" "team_alerts" {
   resource_group_name = azurerm_resource_group.prod.name
   short_name          = "AIAlerts"
   location            = "global"
+  tags                = var.tags
 
   email_receiver {
     name                    = "Fahad"
