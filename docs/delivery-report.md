@@ -1,160 +1,153 @@
-# Enterprise Intelligence Hub | Cloud delivery report
+# Enterprise Intelligence Hub — cloud delivery report
 
-**JUNIA · Cloud Computing final project**  
-**Evidence snapshot: 5 December 2026 · Submission deadline: 7 December 2026**
+**JUNIA ISEN | Cloud Computing final project | December 2026**  
+Team: Fahad Farrukh, Ali Alaffi, Carol Jeffri J Antony Jayaraj  
+Deployment evidence: 6 December 2026.
+
+**Public application:** [https://ca-ai-299637307.kindcliff-0cf35d3f.francecentral.azurecontainerapps.io](https://ca-ai-299637307.kindcliff-0cf35d3f.francecentral.azurecontainerapps.io)  
+The assessment access code is provided privately by the project team, never in the repository or report. The live application and both compute workloads were tested successfully. App Service was planned but could not be provisioned because the student subscription had zero F1 quota; the web UI is served directly by the Container App. The final Terraform configuration makes App Service opt-in. The final convergence plan and live Azure Monitor chart rendering remain to be verified before submission.
 
 ## 1. Context and objectives
 
-Enterprise Intelligence Hub gives a retail team one place to explore sales and ask questions about business documents. The dashboard reads structured sales data; the Copilot can route questions to SQL, document retrieval, or both. A separate extract, transform and load (ETL) worker ingests CSV and PDF inputs. The objective was to demonstrate a repeatable, secure and cost-conscious Azure design, with separate application and infrastructure repositories.
-
-**Delivery status.** The Azure network, Blob Storage account, SQL server and database, and container registry were observed in the production resource group. Both GitHub CI workflows passed. Two Linux Docker images were built and tested locally with synthetic fixtures. Public hosting, managed-identity integration, the tag-policy assignment, the optional budget and the production monitoring dashboard are not confirmed deployed. A teammate reports a separate Azure SQL and OpenAI integration test in [app PR #1](https://github.com/junia-cloud-intelligence/enterprise-ai-app/pull/1); that is not evidence that the final public deployment or the managed-identity path is ready.
+The project gives a retail team a single interface for sales analytics and policy questions. The dashboard reads an AdventureWorks historical sample; a LangGraph Copilot routes questions to SQL, document retrieval or both. A separate batch worker ingests CSV and PDF inputs. The objective is a reproducible, secured and low-cost Azure deployment, using two code repositories, infrastructure as code, managed identities, automated tests and observability. The policy documents are synthetic and the sales sample is historical, not confidential company data.
 
 ## 2. Architecture overview
 
-![Azure architecture: current foundation and proposed runtime](figures/architecture.svg)
+![Deployed architecture](figures/as-built-architecture.svg)
 
-The target frontend is an Azure App Service site that serves the dashboard and chat UI. The FastAPI backend in Azure Container Apps handles requests, reads SQL, retrieves relevant document chunks and, in live model mode, calls the configured model provider. The optional Container Apps Job has no public ingress. It reads raw files from Blob Storage and writes sales, document chunks and ingestion metadata to Azure SQL. Azure Container Registry (ACR) holds release images under the deployment design. Successful local image builds do not prove that these images have been pushed to ACR.
-
-Azure SQL stores structured sales and document vectors together, avoiding a separate database for this dataset. Blob Storage keeps large source files out of the database. Serving the frontend from FastAPI, as in the local demo, would simplify routing and deployment; separating the frontend and API gives them different compute roles and independent release lifecycles, at the cost of another service and integration step.
+[Editable architecture diagram](figures/as-built-architecture.drawio). The browser reaches managed HTTPS ingress on the FastAPI Container App. The same image serves the dashboard and chatbot static assets. SQL RAG generates guarded read-only queries; document RAG uses native SQL vector retrieval; hybrid RAG combines both. OpenAI provides generation and embeddings via runtime Key Vault retrieval. A separately built, manually triggered Container Apps Job reads raw Blob inputs and writes the database. ACR stores both images. Azure Monitor receives application and platform telemetry. App Service is an optional dedicated frontend, not part of the deployed path.
 
 ## 3. Storage design
 
 | Store | Configuration and rationale |
 |---|---|
-| Application object storage | Standard StorageV2, Hot by default, locally redundant storage (LRS). Private `raw`, `processed` and `temporary` containers are defined in Terraform. The worker currently uses `raw`; the other containers are reserved. Hot suits frequently read input. LRS is an economical choice for reproducible coursework data but does not protect against a regional outage. |
-| Lifecycle and recovery | Archive blobs under `raw/archive/` move to Cool after 30 days without modification; objects in `temporary/` expire after 7 days; old versions and snapshots expire after 14 days. Blob and container soft delete retain deleted material for 7 days. Rules are defined in code; actual transitions were not observed. |
-| Relational and vector storage | Azure SQL Database `enterprise_ai`, General Purpose serverless Gen5, 0.5 minimum and 2 maximum vCores, 32 GiB maximum and local backup redundancy in code. The free offer is requested with auto-pause on allowance exhaustion; verify eligibility and the settings before release. SQL stores the analytics view, document chunks and vectors, and ingestion metadata. |
-| Terraform state | Separate Standard LRS storage account and private `tfstate` container. Azure CLI/Entra authentication and blob lease locking protect the shared state; versioning and seven-day soft delete support recovery. This account is bootstrapped separately and retained through workload cleanup. |
+| Blob object storage | Standard StorageV2, Hot, LRS; private raw, processed and temporary containers. The worker reads raw only; other containers are reserved. |
+| Lifecycle | Archive files under raw/archive/ move to Cool after 30 days; temporary objects expire after 7 days; old versions/snapshots after 14 days. Seven-day blob/container soft delete and versioning support recovery. Actual timed transitions were not observed. |
+| Azure SQL | General Purpose serverless Gen5, 0.5–2 vCores, 32 GB maximum, local backup redundancy; free offer with pause on exhaustion configured. Stores sales, analytics view, document chunks with VECTOR(1536) and ingestion history. |
+| State storage | Separate private LRS blob container with Entra access, lease-based locking, versioning and seven-day soft delete. Bootstrap is documented and excluded from normal workload teardown. |
+
+LRS limits cost for reproducible coursework data, but cannot provide regional disaster recovery. SQL provides relational and vector data in one service, avoiding a separate vector database. Public endpoints are restricted by service-level rules, not anonymous access. The initial operator IP exception remains for administration; remove it only with an authorized alternative access path.
 
 ## 4. Compute design
 
-| Role | Target and scaling approach |
+| Deployed workload | Configuration |
 |---|---|
-| Frontend | Azure App Service. Start with one instance on an eligible tier; verify support for the chosen runtime or custom container before choosing the SKU. Scale up or out if justified and supported by that tier. The frontend does not need SQL access. |
-| Backend API | Container Apps Consumption with a Linux FastAPI image. Start with low replica limits and allow scale-to-zero for infrequent demo use if cold starts are acceptable. Keep one minimum replica during assessment only if latency requires it and the budget permits. Use `/health` for liveness and `/ready` for database readiness. |
-| Optional ingestion | Container Apps Job running the separate worker image on demand or on a schedule. Run one job at a time; it exits after the batch. Do not schedule simultaneous ingestions. |
+| Container App ca-ai-299637307 | Consumption; 0.5 vCPU / 1 GiB; 0–1 replicas; single revision; HTTPS ingress, target port 8000. Hosts web UI and API. |
+| Job job-ai-299637307 | Consumption; 0.5 vCPU / 1 GiB; manual trigger; one completion and one parallel replica; 600-second timeout and one retry. No public ingress. |
+| Optional App Service | Linux F1, Node.js frontend proxy; disabled in the default deployment due to quota. |
 
-Container Apps supplies managed ingress, HTTP scaling and container revisions without a cluster. A single App Service could host a small combined web app but would couple web delivery to the API release. A VM would require OS patching and manual scaling; AKS would add cluster overhead; simple container instances would not provide the same managed HTTP and revision workflow. The frontend and backend split is the target design, not proof of two live Azure compute services.
+The web component responds to interactive requests and scales to zero when idle; the separate ETL component runs bounded batches and terminates. This implements two compute components with distinct roles. Both use managed identity image pulls from ACR. App Service would allow independent frontend releases, but quota requests in France Central and Germany West Central were unsuccessful. A VM would impose OS maintenance; AKS would add unnecessary cluster overhead; simple container instances lack the same integrated HTTP scaling and revision workflow. Cold starts are accepted for low usage.
+
+![F1 quota request unsuccessful](figures/quota-france-central.png)
+
+![Alternative region quota request unsuccessful](figures/quota-germany-west-central.png)
 
 ## 5. Network design
 
-![Production network and proposed traffic flows](figures/network.svg)
+![Deployed network](figures/as-built-network.svg)
 
-France Central hosts `vnet-enterprise-ai` (`10.0.0.0/16`). `snet-app` (`10.0.1.0/24`) is delegated to Container Apps and has Storage, SQL and Key Vault service endpoints. `snet-data` (`10.0.2.0/24`) is reserved for future private endpoints; none were observed.
+[Editable network diagram](figures/as-built-network.drawio). France Central VNet 10.0.0.0/16 has snet-app 10.0.1.0/24 (delegated to Microsoft.App/environments; Storage, SQL and Key Vault endpoints) and snet-data 10.0.2.0/24 (reserved; no private endpoints). Each subnet has an NSG. Managed HTTPS ingress provides the public entry point.
 
-| NSG | Priority and direction | Rule |
+| NSG | Priority / direction | Traffic |
 |---|---|---|
-| `nsg-app` | 100 in; 110 in; 4000 in | Allow intra-app-subnet traffic; allow Azure Load Balancer TCP probes on 30000–32767; deny other inbound. |
-| `nsg-app` | 100 out; 110 out; 120 out | Allow intra-app-subnet traffic; allow Azure DNS at `168.63.129.16:53`; allow TCP 443 outbound for registry, Azure dependencies and the model provider. |
-| `nsg-app` | 130 out; 140 out; 4000 out | Allow TCP 1433 to the SQL service tag and to the reserved data subnet; deny other outbound. |
-| `nsg-data` | 100 in; 4000 in | Permit TCP 443 and 1433 from the app subnet; deny other inbound. |
+| nsg-app | 100, 110, 4000 inbound | Allow same subnet; Azure Load Balancer TCP 30000–32767; deny other inbound. |
+| nsg-app | 100, 110, 120 outbound | Same subnet; Azure DNS 168.63.129.16:53; TCP 443 outbound for registry, service and model APIs. |
+| nsg-app | 130, 140, 4000 outbound | SQL service tag TCP 1433; reserved data subnet TCP 1433; deny remaining outbound. |
+| nsg-data | 100, 4000 inbound | TCP 443/1433 from app subnet; deny remaining inbound. |
 
-Target flow: browser → public HTTPS frontend → authenticated API → SQL over TCP 1433. The worker uses HTTPS to Blob Storage and SQL over TCP 1433. App/worker reach the vault and model services over HTTPS as needed. Plan to constrain allowed frontend origins if the browser calls the API directly; CORS does not replace authentication. Managed public Container Apps ingress is controlled separately from the workload subnet NSG. Service endpoints do not give PaaS services private IP addresses. SQL and Blob Storage use service-level network rules for the application subnet and, during initialization only, an explicitly approved operator IP. HTTPS egress is broad and is not an FQDN allowlist.
+Browser → managed ingress → FastAPI; backend → SQL via TCP 1433 (Proxy), vault and OpenAI via HTTPS; worker → Blob and vault via HTTPS, SQL via TCP 1433. HTTPS egress is broad rather than an FQDN allowlist. Service endpoints do not create private IP addresses for the PaaS services. Actual authenticated dashboard, model calls and cloud ETL validate key runtime paths.
 
 ## 6. Cloud-native engineering
 
-- **Branching.** Work lands through feature branches and pull requests with readable commit messages, CI and review. Screens of the main-targeted PRs showed that one approval was required. Capture the effective required checks and protection settings on both `main` branches before submission. The [SQL grants PR](https://github.com/junia-cloud-intelligence/enterprise-ai-app/pull/2) targets the Intelligence Hub feature branch so it shows only the dependent SQL change; after the upgrade lands, retarget if needed and recheck the diff.
-- **Application CI.** Installs Python development dependencies, runs pytest and builds the backend and worker images. [Application CI #3, successful](https://github.com/junia-cloud-intelligence/enterprise-ai-app/actions/runs/47552282500).
-- **Infrastructure CI.** Runs `terraform fmt -check -recursive`, `terraform init -backend=false` and `terraform validate`. [Terraform CI #4, successful](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/actions/runs/47550246731). These checks do not contact the shared backend, run an Azure plan or deploy. No automatic Azure deployment was verified; the release plan is coordinator-led.
-- **IaC organization.** `terraform/` separates networking, storage, database and registry; proposed governance, budget, identity and vault changes are also separated by domain. `environments/prod.tfvars` holds nonsecret configuration. State is remote, and outputs expose identifiers such as the resource group, registry and SQL hostname. Add final frontend/API URLs as outputs once compute is defined.
-- **Twelve-factor practices.** Tracked code and dependency manifests plus Dockerfiles make builds reproducible. Environment-specific settings are externalized. Azure SQL, Blob and the model API are attached services, while the local demo substitutes test dependencies. The web container binds a port; the separate worker is a one-off process. Logs should be emitted to the platform, and live persistence should stay in backing services rather than container filesystems.
+- Separate [application repository](https://github.com/junia-cloud-intelligence/enterprise-ai-app) and [infrastructure repository](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure). Protected main branches require review and CI; the application had an administrator bypass option in the observed settings, not used for the shown application merge. Confirm final enforcement settings before delivery.
+- Application CI runs pytest and Docker builds; local tests passed 52/52 after merge. Infrastructure CI runs Terraform format/validation without using shared state. Manual coordinator-led release; CD is optional in the brief and was not implemented.
+- Terraform organizes domains in separate files, uses prod variables and a remote state backend with locking. Provider lock versions observed: AzureRM 4.81.0, AzAPI 2.14.0. Plans/state and secrets are excluded from Git. The state listed 43 managed resources (plus one data source) after the partial compute apply.
+- Twelve-factor practices: tracked source and dependency manifests, runtime environment configuration, managed backing services, immutable release tags, separation of build/release/run, stateless HTTP processes, port binding, bounded worker, stdout/platform telemetry, local/cloud configuration parity and one-off administration. Limitations include a single-process request limiter, cold starts and manual release.
+- Release image tag `581f5e8` (reviewed application PR #1, merge commit `ff690fa`). ACR repositories: enterprise-ai-backend and enterprise-ai-worker. Both images pushed successfully; no model keys embedded in images. The final documentation-only changes do not require new images.
 
-| CI evidence required by brief | Source for capture |
-|---|---|
-| Application pipeline screenshot | [Successful test job](https://github.com/junia-cloud-intelligence/enterprise-ai-app/actions/runs/47552282500/job/145774467218), showing pytest and both image builds. |
-| Infrastructure pipeline screenshot | [Successful validation job](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/actions/runs/47550246731/job/145768040688), showing format, initialization and validation. |
+![Application CI](figures/ci-application.png)
 
-![Application CI passing tests and Docker builds](figures/ci-application.png)
+![Infrastructure CI](figures/ci-infrastructure.png)
 
-![Terraform CI passing format and validation checks](figures/ci-infrastructure.png)
+![Reviewed application merge](figures/application-merged.png)
+
+![Reviewed compute merge](figures/compute-merged.png)
 
 ## 7. Security, governance and monitoring
 
-### Identities and secrets
-
-| Identity | Proposed access |
+| Principal | Scope and permissions |
 |---|---|
-| Backend | ACR pull, Key Vault secret read, SQL `SELECT` only on `dbo.sales_analytics` and `dbo.document_chunks`. |
-| Worker | ACR pull, Key Vault secret read, Blob Data Reader on `raw`, and SQL `SELECT`, `INSERT` and `DELETE` on `dbo.sales`, `dbo.document_chunks` and `dbo.ingestion_log`. This supports replacing rows during ingestion without general database write access. |
-| Frontend | No direct SQL, Blob or vault access. ACR pull is opt-in if the frontend is deployed as a custom image. |
+| Backend managed identity | ACR AcrPull; vault Secrets User; SQL SELECT on sales_analytics and document_chunks only. |
+| Worker managed identity | ACR AcrPull; vault Secrets User; Blob Data Reader on raw; SQL SELECT/INSERT/DELETE on sales, document_chunks and ingestion_log. |
+| Frontend identity | Provisioned for optional frontend, no direct data access. |
+| Deployment operator | Scoped Blob Data Contributor, AcrPush, Key Vault Secrets Officer; Entra SQL administration. Subscription/project administrative privileges used for controlled deployment. |
+| Teammates | Reader on the project resource group, GitHub collaboration via review; no independent state apply. |
 
-The [workload security PR](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/pull/3) defines separate user-assigned managed identities and an RBAC-enabled Key Vault with restricted networking. Attach the correct identities to the deployed workload and select them explicitly for registry/runtime access. The SQL administrator creates Entra-backed database users through the [SQL grants script PR](https://github.com/junia-cloud-intelligence/enterprise-ai-app/pull/2) after the schema and identities exist. The deployment operator inserts secret values separately; they do not belong in Terraform, plan files, the repository or image layers. SQL is Entra-only, Blob shared keys are disabled, and the registry admin user is disabled in Terraform.
+Vault has RBAC, network rules, soft delete and purge protection. Secrets `openai-api-key` and `demo-access-code` were created directly as runtime data, not Terraform values. Entra-only SQL, disabled storage shared-key access and disabled ACR admin credentials reduce static secret exposure. Application endpoints require access in Azure mode even if a token is missing; a live unauthenticated overview request returned HTTP 401. Secret values must remain private. Backend and worker currently have vault-wide Secrets User access; finer per-secret scope is a future improvement.
 
-Before enabling public access, make Azure API authentication default to closed and verify that an unauthenticated request is rejected. Configure the authorized frontend path and restrict origins as appropriate. Apply request limits before enabling a paid model. Do not embed an application access token in browser JavaScript.
+![Enabled secret names only](figures/key-vault-secrets.png)
 
-### Governance
+Mandatory project tags are owner=cloud-team, project=enterprise-ai, environment=prod on applicable Terraform resources. The audit-only tag policy definition and resource-group assignment are deployed; full compliance of all Azure-generated child resources is not yet demonstrated. Optional budget alerts remain disabled.
 
-On 5 December, the production resource group and the seven top-level resources visible in the group had `owner=cloud-team`, `project=enterprise-ai` and `environment=prod`. This audit covered the observed inventory, not new resources or every child resource. [Infrastructure PR #1](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/pull/1) proposes an audit-only Azure Policy assignment for taggable resources missing any of the keys. The policy would report missing tags, not block deployments, populate tags or validate their values. [Infrastructure PR #2](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/pull/2) proposes opt-in actual-spend notifications at 50%, 80% and 100% of a monthly budget; these are thresholds on one budget, not three operational alerts, and they do not cap spend.
+Application Insights, Log Analytics (0.5 GB daily quota), Blob diagnostic export, email action group and Azure Portal dashboard enterprise-ai-operations were created successfully. The three enabled scheduled log query alerts run every five minutes:
 
-### Monitoring and alerts
+| Alert | Threshold |
+|---|---|
+| API 5xx | Over 5% in 10 minutes, at least 20 requests |
+| API exceptions | Above zero in 10 minutes |
+| API latency | p95 above 2,000 ms in 15 minutes, at least 20 requests |
 
-The application can send telemetry when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set. The target is Azure Monitor with workspace-based Application Insights and Log Analytics, backed by an Azure Workbook showing availability, requests, errors, latency and job outcomes. Below are **proposed** alert rules and starting thresholds, not verified Azure configuration:
+Query validation was deferred at creation. Native Application Insights charts show live telemetry and the shared dashboard was repaired using three native chart tiles; the exported configuration is included in Terraform. Alert notification delivery and live KQL results have not been independently verified. See [monitoring documentation](monitoring.md), [dashboard queries](monitoring-dashboard-queries.md) and [observability handover](observability-implementation.md).
 
-| Rule | Starting threshold | Action |
-|---|---|---|
-| Public availability | At least two consecutive failed checks against the approved public endpoint | Notify project action group; inspect frontend and API readiness. |
-| API HTTP 5xx | Over 5% for 10 minutes with at least 20 requests | Inspect exceptions, dependency failures and recent revisions. |
-| API latency | p95 above 2 seconds over 15 minutes with at least 20 requests | Check cold starts, SQL and model dependency timings. |
+**Live Azure monitoring evidence (6 December 2026):** the six-hour Application Insights overview recorded 22 server requests, 6 failed requests and average response time of 1.16 seconds. The failure count is not equivalent to a 5xx count; status-code breakdown and alert delivery were not verified. The native metrics were pinned to the existing shared dashboard and the old broken tiles removed. The portal export contains all three native tiles. Terraform now uses the exported properties with parameterized Application Insights identifiers and map-form lenses/parts. A final apply and chart-rendering check are required to confirm IaC synchronization.
 
-Use an authorized synthetic check for paths that require authentication. Test the action group and show actual metric data before claiming alert coverage. **Dashboard evidence pending:** capture the real Azure Workbook or dashboard after telemetry is live and add it as `figures/azure-monitoring.png`. Record the time range and confirm three operational alerts are enabled. Do not substitute the app's business dashboard for the Azure monitoring dashboard.
+![Live Application Insights metrics](figures/azure-monitoring.png)
+
+![Repaired shared operations dashboard (visible tiles)](figures/azure-operations-dashboard.png) 
 
 ## 8. Monthly cost estimate
 
-France Central, 30 days, low-traffic demonstration. EUR list-rate assumptions are planning figures, not a quotation or actual spend. Excludes tax, student credits, Internet egress, alert meters and OpenAI fees unless stated.
+Illustrative France Central low-traffic scenario, 30 days; team's earlier EUR list-rate assumptions, not a quotation or actual bill. Prices and free grants depend on subscription and usage.
 
-| Item | Monthly assumption | Estimate |
+| Item | Assumption | Estimated EUR/month |
 |---|---|---:|
-| ACR Basic | €0.1519/day × 30, no extra registry storage | €4.56 |
-| Application Blob + state | 5 GB Hot LRS at €0.0175/GB-month; 10k writes and 10k reads | €0.15 |
-| Azure SQL | Eligible free General Purpose serverless offer, pause rather than charge after free limit | €0.00 conditional |
-| Backend and worker | 0.5 vCPU / 1 GiB, 20 combined active replica-hours and 10,000 backend requests; scale to zero | €0.00 if within shared Consumption free grants |
-| Frontend App Service | Free tier if eligible and compatible; otherwise use the priced alternative below | €0.00 conditional |
-| Key Vault Standard | 10,000 standard operations at €0.0273 per 10,000 | €0.03 |
-| Log Analytics | 1 billable GB of Analytics Logs at €2.5158/GB, before any included allowance | €2.52 |
-| **Low-traffic scenario subtotal** | **Excludes the unpriced items above** | **€7.26/month** |
+| ACR Basic | €0.1519/day × 30 | 4.56 |
+| Blob + state | 5 GB Hot LRS and light transactions | 0.15 |
+| SQL | Within eligible free offer | 0 conditional |
+| Container App + job | 20 combined active replica-hours and 10k requests, within shared free grants | 0 conditional |
+| App Service | Not deployed | 0 |
+| Key Vault | 10k standard operations | 0.03 |
+| Monitor | 1 billable GB × €2.5158 | 2.52 |
+| Subtotal | Before alert evaluation, egress, taxes and external model charges | **7.26** |
 
-A paid frontend increases the subtotal by its plan charge each month even when idle. For example, Linux App Service B1 at €0.016408/hour × 720 hours adds approximately €11.81, giving a subtotal of **€19.07/month**. Additional billed log ingestion at 5 GB rather than 1 GB adds approximately €10.06 before any included allowance. Confirm the final SKU, alert meters and forecast in [Azure Pricing Calculator](https://azure.microsoft.com/fr-fr/pricing/calculator/) and use [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices), [Container Apps pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/) and the [Azure SQL free-offer terms](https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier) to reproduce the assumptions. Keep the optional budget disabled until amount, dates and recipients are approved.
+Alert evaluation is not free by assumption: add three times the current monthly five-minute log-alert rule price (and any additional signal/notification charges). The workspace daily cap is not a spending cap. Free SQL/Container Apps limits are subscription-shared; additional usage may cost more. The OpenAI account is billed separately. For 1,000 interactions with 2,000 aggregate input and 500 aggregate output tokens per interaction plus 1M embedding tokens, external cost is 2 × input price + 0.5 × output price + 1 × embedding price, using prices per million tokens. Verify actual usage in Cost Management. References: [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/), [Monitor](https://azure.microsoft.com/pricing/details/monitor/), [Container Apps](https://azure.microsoft.com/pricing/details/container-apps/), [SQL free offer](https://learn.microsoft.com/azure/azure-sql/database/free-tier), [OpenAI pricing](https://developers.openai.com/api/docs/pricing).
 
-**External model cost is separate.** Offline demo mode incurs no API fees. For 1,000 monthly Copilot interactions averaging 2,000 aggregate input and 500 aggregate output tokens across all calls per interaction, plus one million embedding tokens, estimate `2 × input rate + 0.5 × output rate + 1 × embedding rate` using [provider rates per million tokens](https://developers.openai.com/api/docs/pricing) for the actual deployed models. The Azure budget does not track a separate OpenAI account.
+## 9. Validation, limitations and lessons
 
-## 9. Limits, tests and lessons learned
+| Test | Result observed on 6 December |
+|---|---|
+| Local full regression suite | 52 passed; one PyMuPDF deprecation warning |
+| Live sales dashboard | 500 sales lines, gross revenue 455,377 (rounded), 1,078 units, 170 products, 4 categories, 10 territories |
+| SQL RAG | Top-five product revenue with chart and executed rows |
+| Document RAG | 30-day return policy and 10-business-day refund rule with PDF evidence |
+| Hybrid RAG | Combined SQL top-five result with return-policy evidence; dictionary-style presentation needs refinement |
+| Cloud job | Execution job-ai-299637307-om658il Succeeded, 2026-12-06 17:51:40 UTC start |
+| Unauthorized access | GET /api/overview returned HTTP 401 with Demo access code required |
+| Monitoring | Live telemetry verified: 22 requests, 6 failed requests, 1.16 s average; shared chart export contains all three native tiles |
+| Final compute configuration | Apply completed: 0 added, 1 diagnostic setting changed, 0 destroyed; public URL resolves to Container Apps |
+| App Service | Not provisioned; F1 quota 0, requests unsuccessful |
 
-- **Local smoke test, app commit `e47e2b9`:** both Linux images built; the worker ingested 120 synthetic sales rows and three PDFs and exited successfully. `/health`, `/ready`, `/api/overview`, `/api/documents` and a hybrid `/api/ask` request returned HTTP 200. Offline mode uses deterministic SQL and document retrieval; it does not prove a generated answer, production networking, managed-identity sign-in or live model billing.
-- **Open work at snapshot:** merge reviewed changes, finish the Terraform runtime and monitoring configuration, verify image publication to ACR, apply the policy and any approved budget, and capture a working authenticated public URL with telemetry and screenshots. Do not report the project as fully deployed until that evidence exists.
-- **Design trade-offs:** LRS and a reserved private-endpoint subnet reduced initial cost but are not regional disaster recovery or private isolation. Scale-to-zero can add cold starts. Small, separate PRs made review easier, but the live dependencies still need a single coordinated release. Next iteration: verify private-endpoint and DNS needs, add an authenticated integration test and introduce a reviewed, identity-based deployment workflow if the student subscription permits.
+![Live Azure SQL dashboard](figures/live-business-dashboard.png)
 
-## 10. Annexes: repositories, deployment and teardown
+![Live SQL RAG](figures/live-sql-rag.png)
 
-### Repositories
+![Live document RAG](figures/live-document-rag.png)
 
-- [Application](https://github.com/junia-cloud-intelligence/enterprise-ai-app): web/API, ingestion, Dockerfiles and SQL.
-- [Infrastructure](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure): Terraform, remote-state bootstrap and report. See [bootstrap notes](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/blob/main/docs/bootstrap.md) and [storage/database/registry notes](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/blob/main/docs/storage-database-registry.md).
+A successful ETL execution on already-ingested inputs demonstrates cloud execution, not a new full ingestion from empty storage. Further work includes an empty-environment redeployment rehearsal, alert notification test, tighter egress, per-secret RBAC, retries for SQL serverless cold starts, better hybrid answer rendering and distributed rate limiting. The deployment initially required registration of resource providers and correction of the portal dashboard JSON schema and replacement of broken chart tiles with native Azure charts. The team recovered a partially created policy via Terraform import rather than deleting it. No paid App Service fallback was used.
 
-### Recreate the environment (deployment coordinator and SQL administrator)
+## 10. Annexes and handover
 
-1. Select the authorized Azure subscription, confirm France Central SKUs and register the required resource providers. For a **new** environment only, run the documented Windows `bootstrap/bootstrap.cmd` from an authenticated Azure CLI session, create the private state container and update the backend to point at the new account. Do not rerun bootstrap for the existing shared environment.
-2. Start from the reviewed commits. In the infrastructure root set `ARM_SUBSCRIPTION_ID` plus `TF_VAR_operator_object_id`, `TF_VAR_operator_login` and `TF_VAR_operator_public_ip` privately. Review the region, stable naming suffix, SQL free-limit flags and role-assignment permissions. Initialize and review a plan before any apply:
-   
-   ```bash
-   terraform -chdir=terraform init
-   terraform -chdir=terraform fmt -check -recursive
-   terraform -chdir=terraform validate
-   terraform -chdir=terraform plan -var-file=environments/prod.tfvars -out=release.tfplan
-   # Only the authorized coordinator, after review:
-   terraform -chdir=terraform apply release.tfplan
-   ```
-3. Build and push the reviewed backend and worker Linux amd64 images to ACR under immutable commit tags; publish a frontend image only if the approved frontend approach requires one. Use the approved runtime Terraform to deploy or update compute, networking and monitoring after verifying permissions and cost. The baseline alone does not recreate the full target.
-4. Initialize `enterprise_ai` from the app repository's `database/azure.sql`. Verify the deployed identities and run `database/workload-grants.sql` as the Entra SQL administrator. Put sample source files in `raw` via an authorized operator rather than granting the read-only worker upload rights. Remove any temporary IP exceptions no longer needed.
-5. Attach the identities, configure Azure mode and consistent SQL/Blob/model settings, populate the vault separately, and enforce application access before public exposure. Run ingestion once and verify authenticated frontend/API checks, SQL and document responses, denied unauthorized access, telemetry, enabled alerts and the public frontend URL.
-
-### Teardown (authorized coordinator)
-
-After assessment and team approval, disable public access and schedules. Export permitted evidence/data, review `terraform -chdir=terraform plan -destroy -var-file=environments/prod.tfvars -out=destroy.tfplan`, and apply that saved destroy plan only after checking the exact scope. Confirm no billable project resources remain, remove external credentials and alerts if applicable, and retain the separate state account until destruction and any retention requirements are confirmed. Never delete the state account to initiate teardown.
-
-### Before submission
-
-- [ ] Add actual GitHub Actions screenshots and the Azure monitoring screenshot at the named paths; embed them below the evidence entries.
-- [ ] Confirm the professor can open both repositories and verify branch protections/checks; complete any outdated README deployment notes.
-- [ ] Add the verified public URL, final SKUs, alert status and deployment evidence; update any open status above.
-- [ ] Place this report and `figures/` in infrastructure `docs/` and submit via a normal reviewed PR.
-
+- [Application](https://github.com/junia-cloud-intelligence/enterprise-ai-app) and [infrastructure](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure). Public URL above; provide the access code privately to the assessor. Verify professor repository access and successful latest CI runs before submitting.
+- [Recreate and destroy instructions](../README.md), [bootstrap](bootstrap.md), [storage/database/registry](storage-database-registry.md), [monitoring](monitoring.md), [network](network.md), [original team PR #4](https://github.com/junia-cloud-intelligence/enterprise-ai-infrastructure/pull/4).
+- Fahad: application, shared IaC foundation, images, deployment and integration. Ali: policy, optional budget, workload identity/RBAC, SQL grants and initial delivery report. Carol: telemetry, QA regression, Azure monitoring/alerts/dashboard and network documentation. Team contributions integrated through reviewed PRs.
+- Retain the live environment through assessment. Only the authorized operator should review/apply a destroy plan afterwards; keep remote state until cleanup is verified. Revoke external model credentials separately.

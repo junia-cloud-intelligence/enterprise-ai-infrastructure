@@ -1,3 +1,9 @@
+variable "enable_app_service" {
+  description = "Deploy the optional App Service frontend only when subscription quota permits."
+  type        = bool
+  default     = false
+}
+
 variable "release_image_tag" {
   description = "Immutable Git commit tag of both images already uploaded to ACR."
   type        = string
@@ -154,6 +160,8 @@ resource "azurerm_container_app_job" "worker" {
 }
 
 resource "azurerm_service_plan" "frontend" {
+  count = var.enable_app_service ? 1 : 0
+
   name                = "asp-ai-${var.name_suffix}"
   location            = azurerm_resource_group.prod.location
   resource_group_name = azurerm_resource_group.prod.name
@@ -163,10 +171,12 @@ resource "azurerm_service_plan" "frontend" {
 }
 
 resource "azurerm_linux_web_app" "frontend" {
+  count = var.enable_app_service ? 1 : 0
+
   name                = local.frontend_name
   location            = azurerm_resource_group.prod.location
   resource_group_name = azurerm_resource_group.prod.name
-  service_plan_id     = azurerm_service_plan.frontend.id
+  service_plan_id     = azurerm_service_plan.frontend[0].id
   https_only          = true
   tags                = var.tags
   identity {
@@ -192,7 +202,7 @@ resource "azurerm_linux_web_app" "frontend" {
 }
 
 output "public_app_url" {
-  value = "https://${azurerm_linux_web_app.frontend.default_hostname}"
+  value = var.enable_app_service ? "https://${azurerm_linux_web_app.frontend[0].default_hostname}" : "https://${azurerm_container_app.backend.ingress[0].fqdn}"
 }
 output "backend_url" {
   value = "https://${azurerm_container_app.backend.ingress[0].fqdn}"
@@ -201,5 +211,5 @@ output "etl_job_name" {
   value = azurerm_container_app_job.worker.name
 }
 output "frontend_app_name" {
-  value = azurerm_linux_web_app.frontend.name
+  value = var.enable_app_service ? azurerm_linux_web_app.frontend[0].name : null
 }
