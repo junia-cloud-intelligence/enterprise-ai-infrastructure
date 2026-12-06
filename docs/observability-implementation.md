@@ -1,4 +1,4 @@
-﻿# Observability Implementation
+# Observability Implementation
 
 ## 1. Overview
 
@@ -120,3 +120,24 @@ No production Azure deployment was performed as part of this implementation work
 Shared production infrastructure, secrets and Terraform state must only be accessed or modified through the authorized project deployment process.
 
 The monitoring configuration remains subject to project review and deployment validation.
+
+## 10. Additional Alert Configuration
+
+Two Azure Monitor scheduled query alert definitions have been prepared locally:
+
+- API HTTP 5xx error-rate alert: threshold above 5%, with at least 20 requests over 10 minutes.
+- API response latency alert: p95 latency above 2,000 ms, with at least 20 requests over 15 minutes.
+
+Both alert definitions reference the Log Analytics Workspace and team Action Group.
+
+Terraform validation succeeded locally. These alert rules have not been deployed or tested against live telemetry.
+
+API availability monitoring remains pending because no deployed App Service or Container App public endpoint was found during verification.
+
+## 11. Current Deployment Status
+
+Infrastructure PR #5 has been merged into main.
+
+The monitoring resources have not yet been confirmed in Azure. Shared production deployment is being handled by the authorized infrastructure owner.
+
+The alert configurations are being prepared independently on branch feat/carol-monitoring-alerts.
