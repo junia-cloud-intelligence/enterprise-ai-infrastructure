@@ -40,6 +40,8 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "api_5xx" {
   }
 
   auto_mitigation_enabled = true
+  skip_query_validation   = true
+  tags                    = var.tags
 }
 
 resource "azurerm_monitor_scheduled_query_rules_alert_v2" "api_latency" {
@@ -82,6 +84,8 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "api_latency" {
   }
 
   auto_mitigation_enabled = true
+  skip_query_validation   = true
+  tags                    = var.tags
 }
 
 
@@ -123,4 +127,6 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "api_exceptions" {
   }
 
   auto_mitigation_enabled = true
+  skip_query_validation   = true
+  tags                    = var.tags
 }

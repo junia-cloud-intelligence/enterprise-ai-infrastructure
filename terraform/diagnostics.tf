@@ -21,7 +21,4 @@ resource "azurerm_monitor_diagnostic_setting" "storage_blob" {
     category = "Transaction"
   }
 
-  enabled_metric {
-    category = "Capacity"
-  }
 }

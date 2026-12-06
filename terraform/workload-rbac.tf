@@ -18,7 +18,7 @@ resource "azurerm_role_assignment" "workload_acr_pull" {
 }
 
 resource "azurerm_role_assignment" "worker_raw_read" {
-  scope                = azurerm_storage_container.data["raw"].resource_manager_id
+  scope                = azurerm_storage_container.data["raw"].id
   role_definition_name = "Storage Blob Data Reader"
   principal_id         = azurerm_user_assigned_identity.workload["worker"].principal_id
   principal_type       = "ServicePrincipal"
@@ -31,4 +31,12 @@ resource "azurerm_role_assignment" "llm_secret_read" {
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_user_assigned_identity.workload[each.key].principal_id
   principal_type       = "ServicePrincipal"
+}
+
+# The deployment operator provisions secrets outside Terraform state.
+resource "azurerm_role_assignment" "operator_vault_secrets" {
+  scope                = azurerm_key_vault.main.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = var.operator_object_id
+  principal_type       = "User"
 }
