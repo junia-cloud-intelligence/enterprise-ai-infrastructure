@@ -16,34 +16,36 @@ resource "azurerm_portal_dashboard" "operations" {
   })
 
   dashboard_properties = jsonencode({
-    lenses = [{
-      order = 0
-      parts = [
-        for i, metric in local.monitoring_dashboard_metrics : {
-          position = {
-            x       = 0
-            y       = i * 3
-            colSpan = 8
-            rowSpan = 3
-          }
-          metadata = {
-            type = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
-            inputs = [{
-              name = "queryInputs"
-              value = {
-                timespan  = { duration = "PT1H" }
-                id        = azurerm_application_insights.main.id
-                chartType = 0
-                metrics = [{
-                  name       = metric
-                  resourceId = azurerm_application_insights.main.id
-                }]
-              }
-            }]
+    lenses = {
+      "0" = {
+        order = 0
+        parts = {
+          for i, metric in local.monitoring_dashboard_metrics : tostring(i) => {
+            position = {
+              x       = 0
+              y       = i * 3
+              colSpan = 8
+              rowSpan = 3
+            }
+            metadata = {
+              type = "Extension/Microsoft_Azure_Monitoring/PartType/MetricsChartPart"
+              inputs = [{
+                name = "queryInputs"
+                value = {
+                  timespan  = { duration = "PT1H" }
+                  id        = azurerm_application_insights.main.id
+                  chartType = 0
+                  metrics = [{
+                    name       = metric
+                    resourceId = azurerm_application_insights.main.id
+                  }]
+                }
+              }]
+            }
           }
         }
-      ]
-    }]
+      }
+    }
     metadata = {
       model = {}
     }
