@@ -1,0 +1,396 @@
+{
+  "lenses": {
+    "0": {
+      "order": 0,
+      "parts": {
+        "0": {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "colSpan": 6,
+            "rowSpan": 4
+          },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "options",
+                "value": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": {
+                          "id": "${app_insights_id}"
+                        },
+                        "name": "requests/failed",
+                        "aggregationType": 7,
+                        "namespace": "microsoft.insights/components",
+                        "metricVisualization": {
+                          "displayName": "Failed requests",
+                          "resourceDisplayName": "${app_insights_name}",
+                          "color": "#EC008C"
+                        }
+                      }
+                    ],
+                    "title": "Failed requests",
+                    "titleKind": 2,
+                    "visualization": {
+                      "chartType": 3
+                    },
+                    "openBladeOnClick": {
+                      "openBlade": true,
+                      "destinationBlade": {
+                        "bladeName": "ResourceMenuBlade",
+                        "parameters": {
+                          "id": "${app_insights_id}",
+                          "menuid": "failures"
+                        },
+                        "extensionName": "HubsExtension",
+                        "options": {
+                          "parameters": {
+                            "id": "${app_insights_id}",
+                            "menuid": "failures"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "isOptional": true
+              },
+              {
+                "name": "sharedTimeRange",
+                "isOptional": true
+              }
+            ],
+            "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+            "settings": {
+              "content": {
+                "options": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": {
+                          "id": "${app_insights_id}"
+                        },
+                        "name": "requests/failed",
+                        "aggregationType": 7,
+                        "namespace": "microsoft.insights/components",
+                        "metricVisualization": {
+                          "displayName": "Failed requests",
+                          "resourceDisplayName": "${app_insights_name}",
+                          "color": "#EC008C"
+                        }
+                      }
+                    ],
+                    "title": "Failed requests",
+                    "titleKind": 2,
+                    "visualization": {
+                      "chartType": 3,
+                      "disablePinning": true
+                    },
+                    "openBladeOnClick": {
+                      "openBlade": true,
+                      "destinationBlade": {
+                        "bladeName": "ResourceMenuBlade",
+                        "parameters": {
+                          "id": "${app_insights_id}",
+                          "menuid": "failures"
+                        },
+                        "extensionName": "HubsExtension",
+                        "options": {
+                          "parameters": {
+                            "id": "${app_insights_id}",
+                            "menuid": "failures"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "filters": {
+              "MsPortalFx_TimeRange": {
+                "model": {
+                  "format": "local",
+                  "granularity": "auto",
+                  "relative": "360m"
+                }
+              }
+            }
+          }
+        },
+        "1": {
+          "position": {
+            "x": 0,
+            "y": 4,
+            "colSpan": 6,
+            "rowSpan": 4
+          },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "options",
+                "value": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": {
+                          "id": "${app_insights_id}"
+                        },
+                        "name": "requests/duration",
+                        "aggregationType": 4,
+                        "namespace": "microsoft.insights/components",
+                        "metricVisualization": {
+                          "displayName": "Server response time",
+                          "resourceDisplayName": "${app_insights_name}",
+                          "color": "#0078D4"
+                        }
+                      }
+                    ],
+                    "title": "Server response time",
+                    "titleKind": 2,
+                    "visualization": {
+                      "chartType": 2
+                    },
+                    "openBladeOnClick": {
+                      "openBlade": true,
+                      "destinationBlade": {
+                        "bladeName": "ResourceMenuBlade",
+                        "parameters": {
+                          "id": "${app_insights_id}",
+                          "menuid": "performance"
+                        },
+                        "extensionName": "HubsExtension",
+                        "options": {
+                          "parameters": {
+                            "id": "${app_insights_id}",
+                            "menuid": "performance"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "isOptional": true
+              },
+              {
+                "name": "sharedTimeRange",
+                "isOptional": true
+              }
+            ],
+            "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+            "settings": {
+              "content": {
+                "options": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": {
+                          "id": "${app_insights_id}"
+                        },
+                        "name": "requests/duration",
+                        "aggregationType": 4,
+                        "namespace": "microsoft.insights/components",
+                        "metricVisualization": {
+                          "displayName": "Server response time",
+                          "resourceDisplayName": "${app_insights_name}",
+                          "color": "#0078D4"
+                        }
+                      }
+                    ],
+                    "title": "Server response time",
+                    "titleKind": 2,
+                    "visualization": {
+                      "chartType": 2,
+                      "disablePinning": true
+                    },
+                    "openBladeOnClick": {
+                      "openBlade": true,
+                      "destinationBlade": {
+                        "bladeName": "ResourceMenuBlade",
+                        "parameters": {
+                          "id": "${app_insights_id}",
+                          "menuid": "performance"
+                        },
+                        "extensionName": "HubsExtension",
+                        "options": {
+                          "parameters": {
+                            "id": "${app_insights_id}",
+                            "menuid": "performance"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "filters": {
+              "MsPortalFx_TimeRange": {
+                "model": {
+                  "format": "local",
+                  "granularity": "auto",
+                  "relative": "360m"
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "position": {
+            "x": 0,
+            "y": 8,
+            "colSpan": 6,
+            "rowSpan": 4
+          },
+          "metadata": {
+            "inputs": [
+              {
+                "name": "options",
+                "value": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": {
+                          "id": "${app_insights_id}"
+                        },
+                        "name": "requests/count",
+                        "aggregationType": 7,
+                        "namespace": "microsoft.insights/components",
+                        "metricVisualization": {
+                          "displayName": "Server requests",
+                          "resourceDisplayName": "${app_insights_name}",
+                          "color": "#0078D4"
+                        }
+                      }
+                    ],
+                    "title": "Server requests",
+                    "titleKind": 2,
+                    "visualization": {
+                      "chartType": 3
+                    },
+                    "openBladeOnClick": {
+                      "openBlade": true,
+                      "destinationBlade": {
+                        "bladeName": "ResourceMenuBlade",
+                        "parameters": {
+                          "id": "${app_insights_id}",
+                          "menuid": "performance"
+                        },
+                        "extensionName": "HubsExtension",
+                        "options": {
+                          "parameters": {
+                            "id": "${app_insights_id}",
+                            "menuid": "performance"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "isOptional": true
+              },
+              {
+                "name": "sharedTimeRange",
+                "isOptional": true
+              }
+            ],
+            "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+            "settings": {
+              "content": {
+                "options": {
+                  "chart": {
+                    "metrics": [
+                      {
+                        "resourceMetadata": {
+                          "id": "${app_insights_id}"
+                        },
+                        "name": "requests/count",
+                        "aggregationType": 7,
+                        "namespace": "microsoft.insights/components",
+                        "metricVisualization": {
+                          "displayName": "Server requests",
+                          "resourceDisplayName": "${app_insights_name}",
+                          "color": "#0078D4"
+                        }
+                      }
+                    ],
+                    "title": "Server requests",
+                    "titleKind": 2,
+                    "visualization": {
+                      "chartType": 3,
+                      "disablePinning": true
+                    },
+                    "openBladeOnClick": {
+                      "openBlade": true,
+                      "destinationBlade": {
+                        "bladeName": "ResourceMenuBlade",
+                        "parameters": {
+                          "id": "${app_insights_id}",
+                          "menuid": "performance"
+                        },
+                        "extensionName": "HubsExtension",
+                        "options": {
+                          "parameters": {
+                            "id": "${app_insights_id}",
+                            "menuid": "performance"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "filters": {
+              "MsPortalFx_TimeRange": {
+                "model": {
+                  "format": "local",
+                  "granularity": "auto",
+                  "relative": "360m"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "model": {
+      "timeRange": {
+        "value": {
+          "relative": {
+            "duration": 24,
+            "timeUnit": 1
+          }
+        },
+        "type": "MsPortalFx.Composition.Configuration.ValueTypes.TimeRange"
+      },
+      "filterLocale": {
+        "value": "en-us"
+      },
+      "filters": {
+        "value": {
+          "MsPortalFx_TimeRange": {
+            "model": {
+              "format": "utc",
+              "granularity": "auto",
+              "relative": "24h"
+            },
+            "displayCache": {
+              "name": "UTC Time",
+              "value": "Past 24 hours"
+            },
+            "filteredPartIds": [
+              "StartboardPart-MonitorChartPart-c558305a-abc4-4145-a384-29c8dae2700e",
+              "StartboardPart-MonitorChartPart-c558305a-abc4-4145-a384-29c8dae27010",
+              "StartboardPart-MonitorChartPart-c558305a-abc4-4145-a384-29c8dae27012"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
