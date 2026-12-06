@@ -84,3 +84,43 @@ resource "azurerm_monitor_scheduled_query_rules_alert_v2" "api_latency" {
   auto_mitigation_enabled = true
 }
 
+
+resource "azurerm_monitor_scheduled_query_rules_alert_v2" "api_exceptions" {
+  name                = "alert-enterprise-ai-api-exceptions"
+  resource_group_name = azurerm_resource_group.prod.name
+  location            = azurerm_resource_group.prod.location
+
+  display_name = "Enterprise AI - Application Exceptions"
+  description  = "Triggers when application exceptions are recorded."
+  enabled      = true
+  severity     = 2
+
+  evaluation_frequency = "PT5M"
+  window_duration      = "PT10M"
+  scopes               = [azurerm_log_analytics_workspace.main.id]
+
+  criteria {
+    query = <<-QUERY
+      AppExceptions
+      | where TimeGenerated >= ago(10m)
+      | summarize ExceptionCount=count()
+      | project TimeGenerated=now(), ExceptionCount
+    QUERY
+
+    time_aggregation_method = "Maximum"
+    metric_measure_column   = "ExceptionCount"
+    operator                = "GreaterThan"
+    threshold               = 0
+
+    failing_periods {
+      minimum_failing_periods_to_trigger_alert = 1
+      number_of_evaluation_periods             = 1
+    }
+  }
+
+  action {
+    action_groups = [azurerm_monitor_action_group.team_alerts.id]
+  }
+
+  auto_mitigation_enabled = true
+}
