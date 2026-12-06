@@ -24,3 +24,52 @@ The dedicated application subnet is delegated to Container Apps and has Storage,
 ## Cost and cleanup
 
 This network-only batch has no standalone VNet/subnet/NSG charges. The existing remote state incurs storage and transaction charges. Future services may be billable. No billable endpoint, NAT gateway, firewall, registry or compute is created by this batch. After final assessment and approval, use `terraform plan -destroy -var-file=environments/prod.tfvars` and review before destruction. Retain the state account until all infrastructure cleanup is confirmed.
+
+---
+
+## Monitoring, Observability and Network Documentation
+
+### Application Telemetry
+
+- Integrated Azure Monitor OpenTelemetry instrumentation into the application.
+- Added telemetry spans for RAG orchestration and ETL execution.
+- Implemented exception tracking while avoiding the capture of sensitive exception messages.
+- Added telemetry, operational and security regression tests.
+
+### Azure Monitoring and Alerting
+
+The monitoring infrastructure includes:
+
+- Log Analytics Workspace.
+- Application Insights.
+- Azure Storage diagnostic settings.
+- Azure Monitor Action Group.
+- HTTP 5xx error alert.
+- API latency alert.
+- Application exceptions alert.
+- Azure Portal monitoring dashboard.
+
+### Network Architecture Diagram
+
+The network architecture diagram is available in three formats:
+
+- Editable source: `docs/diagrams/network-architecture.drawio`
+- SVG export: `docs/diagrams/network-architecture.svg`
+- PNG export: `docs/diagrams/network-architecture.png`
+
+### Additional Documentation
+
+- `docs/monitoring.md`
+- `docs/network.md`
+- `docs/observability-implementation.md`
+- `docs/monitoring-dashboard-queries.md`
+- `docs/evidence/monitoring/README.md`
+
+### Validation and Verification
+
+- Application regression and security test suite: 30 tests passed, 1 warning.
+- Terraform formatting check completed.
+- Terraform validation passed.
+- Network architecture diagram exported in editable and image formats.
+
+**Operational verification:** Live Azure telemetry ingestion, alert notification delivery, dashboard rendering and deployed network validation remain subject to infrastructure deployment and verification.
